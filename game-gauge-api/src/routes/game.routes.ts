@@ -4,6 +4,7 @@ import { ratingController } from '../controllers/rating.controller';
 import { reviewController } from '../controllers/review.controller';
 import { listController } from '../controllers/list.controller';
 import { authenticate, optionalAuth } from '../middleware/auth.middleware';
+import { requireAdmin } from '../middleware/requireAdmin.middleware';
 
 const router = Router();
 
@@ -110,30 +111,29 @@ router.get(
 router.get('/:id', gameController.findById.bind(gameController));
 
 /**
- * Protected routes (authentication required)
- * TODO: Add admin-only middleware for create/update/delete
+ * Protected routes (admin only — these mutate the shared game catalog)
  */
 
 /**
  * @route   POST /api/games
  * @desc    Create a new game
- * @access  Private (TODO: Admin only)
+ * @access  Private (admin only)
  */
-router.post('/', authenticate, gameController.create.bind(gameController));
+router.post('/', authenticate, requireAdmin, gameController.create.bind(gameController));
 
 /**
  * @route   PATCH /api/games/:id
  * @desc    Update a game
- * @access  Private (TODO: Admin only)
+ * @access  Private (admin only)
  */
-router.patch('/:id', authenticate, gameController.update.bind(gameController));
+router.patch('/:id', authenticate, requireAdmin, gameController.update.bind(gameController));
 
 /**
  * @route   DELETE /api/games/:id
  * @desc    Delete a game
- * @access  Private (TODO: Admin only)
+ * @access  Private (admin only)
  */
-router.delete('/:id', authenticate, gameController.delete.bind(gameController));
+router.delete('/:id', authenticate, requireAdmin, gameController.delete.bind(gameController));
 
 /**
  * Rating routes for specific games
@@ -235,8 +235,6 @@ router.get('/:gameId/reviews', reviewController.getGameReviews.bind(reviewContro
  */
 router.post('/:gameId/reviews', authenticate, reviewController.create.bind(reviewController));
 
-export default router;
-
 /**
  * Lists routes for games
  */
@@ -247,3 +245,5 @@ export default router;
  * @access  Public
  */
 router.get('/:gameId/lists', listController.getListsContainingGame.bind(listController));
+
+export default router;

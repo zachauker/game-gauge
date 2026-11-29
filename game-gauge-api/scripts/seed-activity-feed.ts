@@ -268,11 +268,6 @@ const GAMES = [
 
 // ─── Deterministic helpers ────────────────────────────────────────────────────
 
-/** Pick a pseudo-random element from an array given a seed offset */
-function pick<T>(arr: T[], seed: number): T {
-  return arr[seed % arr.length];
-}
-
 /** Spread a date backwards by up to `maxDaysAgo` days with a seed */
 function daysAgo(seed: number, maxDaysAgo = 90): Date {
   const ms = (seed % maxDaysAgo) * 24 * 60 * 60 * 1000;
@@ -362,8 +357,6 @@ async function main() {
     createdUsers.push({ id: user.id, username: user.username });
     log.ok(`${u.username} — ${u.email}`);
   }
-
-  const youUser = createdUsers[0];
 
   // ── 2. Games ────────────────────────────────────────────────────────────────
   log.section('Creating games');

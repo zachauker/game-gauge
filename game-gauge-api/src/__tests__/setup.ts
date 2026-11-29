@@ -114,6 +114,12 @@ jest.mock('../config/database', () => ({
       count: jest.fn(),
       findMany: jest.fn(),
     },
+    refreshToken: {
+      create: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+    },
     $queryRaw: jest.fn(),
     $transaction: jest.fn(),
     $disconnect: jest.fn(),
@@ -139,12 +145,36 @@ export const testUser = {
   lastName: 'User',
   avatar: null,
   bio: null,
+  role: 'user',
   steamId: null,
   steamUsername: null,
   steamAvatar: null,
   steamProfileUrl: null,
+  twoFactorEnabled: false,
+  twoFactorSecret: null,
+  twoFactorBackupCodes: [] as string[],
   createdAt: new Date(),
   updatedAt: new Date(),
+};
+
+/** Same as testUser but with TOTP 2FA enabled */
+export const testUserWith2FA = {
+  ...testUser,
+  id: 'test-user-2fa-id',
+  email: 'twofactor@example.com',
+  username: 'twofactoruser',
+  twoFactorEnabled: true,
+  twoFactorSecret: 'ENCODEDSECRETBASE32',
+  twoFactorBackupCodes: ['hashedBackupCode1', 'hashedBackupCode2'],
+};
+
+/** An admin user */
+export const testAdminUser = {
+  ...testUser,
+  id: 'test-admin-id',
+  email: 'admin@example.com',
+  username: 'adminuser',
+  role: 'admin',
 };
 
 /** A user who signed up via Steam (no email/password) */
@@ -157,10 +187,14 @@ export const testSteamOnlyUser = {
   lastName: null,
   avatar: 'https://avatars.steamstatic.com/abc123_full.jpg',
   bio: null,
+  role: 'user',
   steamId: '76561198000000001',
   steamUsername: 'SteamGamer',
   steamAvatar: 'https://avatars.steamstatic.com/abc123_full.jpg',
   steamProfileUrl: 'https://steamcommunity.com/profiles/76561198000000001',
+  twoFactorEnabled: false,
+  twoFactorSecret: null,
+  twoFactorBackupCodes: [] as string[],
   createdAt: new Date(),
   updatedAt: new Date(),
 };
@@ -175,10 +209,14 @@ export const testLinkedUser = {
   lastName: 'User',
   avatar: 'https://example.com/custom-avatar.jpg',
   bio: 'I play games',
+  role: 'user',
   steamId: '76561198000000002',
   steamUsername: 'LinkedGamer',
   steamAvatar: 'https://avatars.steamstatic.com/def456_full.jpg',
   steamProfileUrl: 'https://steamcommunity.com/profiles/76561198000000002',
+  twoFactorEnabled: false,
+  twoFactorSecret: null,
+  twoFactorBackupCodes: [] as string[],
   createdAt: new Date(),
   updatedAt: new Date(),
 };
@@ -193,10 +231,14 @@ export const testOtherUser = {
   lastName: 'User',
   avatar: 'https://example.com/other-avatar.jpg',
   bio: 'Another gamer',
+  role: 'user',
   steamId: null,
   steamUsername: null,
   steamAvatar: null,
   steamProfileUrl: null,
+  twoFactorEnabled: false,
+  twoFactorSecret: null,
+  twoFactorBackupCodes: [] as string[],
   createdAt: new Date(),
   updatedAt: new Date(),
 };

@@ -26,6 +26,7 @@ describe('IGDBService.searchGames — genreId filtering', () => {
   const loadService = () => {
     let IGDBService: typeof import('../../services/igdb.service').IGDBService;
     jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- isolateModules needs a fresh require, not a static import
       IGDBService = require('../../services/igdb.service').IGDBService;
     });
     return new IGDBService!();

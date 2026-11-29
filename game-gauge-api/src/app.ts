@@ -10,6 +10,11 @@ import passport from 'passport';
 
 const app: Application = express();
 
+// Trust Railway's proxy so express-rate-limit and req.ip see the real client IP
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // Security middleware
 app.use(helmet());
 

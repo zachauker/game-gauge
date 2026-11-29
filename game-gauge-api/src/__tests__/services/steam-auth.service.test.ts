@@ -4,7 +4,13 @@ import { testUser, testSteamOnlyUser, testLinkedUser, testSteamProfile } from '.
 
 // Mock JWT utility
 jest.mock('../../utils/jwt.util', () => ({
-  generateToken: jest.fn().mockReturnValue('mock-jwt-token'),
+  generateAccessToken: jest.fn().mockReturnValue('mock-access-token'),
+}));
+
+jest.mock('../../services/refreshToken.service', () => ({
+  refreshTokenService: {
+    issue: jest.fn().mockResolvedValue('mock-refresh-token'),
+  },
 }));
 
 // Mock the repository — matching the pattern used in auth.service.test.ts
@@ -24,7 +30,8 @@ jest.mock('../../repositories/user.repository', () => ({
   },
 }));
 
-import { generateToken } from '../../utils/jwt.util';
+import { generateAccessToken } from '../../utils/jwt.util';
+import { refreshTokenService } from '../../services/refreshToken.service';
 import { userRepository } from '../../repositories/user.repository';
 
 describe('SteamAuthService', () => {
@@ -33,8 +40,9 @@ describe('SteamAuthService', () => {
   beforeEach(() => {
     service = new SteamAuthService();
     jest.clearAllMocks();
-    // Re-set the default for generateToken since clearAllMocks resets it
-    (generateToken as jest.Mock).mockReturnValue('mock-jwt-token');
+    // Re-set defaults since clearAllMocks resets them
+    (generateAccessToken as jest.Mock).mockReturnValue('mock-access-token');
+    (refreshTokenService.issue as jest.Mock).mockResolvedValue('mock-refresh-token');
   });
 
   // ────────────────────────────────────────────
@@ -59,7 +67,8 @@ describe('SteamAuthService', () => {
         })
       );
       expect(result.isNewUser).toBe(false);
-      expect(result.token).toBe('mock-jwt-token');
+      expect(result.accessToken).toBe('mock-access-token');
+      expect(result.refreshToken).toBe('mock-refresh-token');
       expect(result.user).not.toHaveProperty('password');
     });
 
@@ -90,7 +99,8 @@ describe('SteamAuthService', () => {
         })
       );
       expect(result.isNewUser).toBe(true);
-      expect(result.token).toBe('mock-jwt-token');
+      expect(result.accessToken).toBe('mock-access-token');
+      expect(result.refreshToken).toBe('mock-refresh-token');
     });
 
     it('should generate a unique username when display name collides', async () => {
@@ -131,7 +141,7 @@ describe('SteamAuthService', () => {
 
       await service.findOrCreateUser(testSteamProfile);
 
-      expect(generateToken).toHaveBeenCalledWith({
+      expect(generateAccessToken).toHaveBeenCalledWith({
         userId: createdUser.id,
         email: '',
       });

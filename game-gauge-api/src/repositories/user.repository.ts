@@ -104,11 +104,16 @@ class UserRepository {
   }
 
   /**
-   * Exclude password from user object (auth)
+   * Strip every credential/secret field before a user object reaches the
+   * client: the password hash, the raw TOTP secret, and the hashed backup
+   * codes (hashed or not, backup codes are never meant to leave the server).
    */
-  excludePassword<T extends Partial<User>>(user: T): Omit<T, 'password'> {
-    const { ...userWithoutPassword } = user;
-    return userWithoutPassword;
+  excludePassword<T extends Partial<User>>(
+    user: T
+  ): Omit<T, 'password' | 'twoFactorSecret' | 'twoFactorBackupCodes'> {
+    const { password: _password, twoFactorSecret: _twoFactorSecret, twoFactorBackupCodes: _twoFactorBackupCodes, ...rest } =
+      user;
+    return rest;
   }
 
   /**

@@ -1,5 +1,6 @@
 import { userRepository } from '../repositories/user.repository';
-import { generateToken } from '../utils/jwt.util';
+import { generateAccessToken } from '../utils/jwt.util';
+import { refreshTokenService } from './refreshToken.service';
 import { ConflictError, BadRequestError, NotFoundError } from '../utils/errors.util';
 import { logger } from '../utils/logger.util';
 import { provisionDefaultLists } from './list-provisioning.service';
@@ -19,7 +20,7 @@ export class SteamAuthService {
    * Returns the user, a JWT token, and a flag indicating if this is a brand-new user
    * (so the frontend can prompt them to complete their profile / add email).
    */
-  async findOrCreateUser(profile: SteamProfile) {
+  async findOrCreateUser(profile: SteamProfile, userAgent?: string) {
     // 1. Check if a user with this Steam ID already exists
     let user = await userRepository.findBySteamId(profile.steamId);
     let isNewUser = false;
@@ -57,15 +58,17 @@ export class SteamAuthService {
       );
     }
 
-    // 2. Generate JWT
-    const token = generateToken({
+    // 2. Generate access + refresh tokens
+    const accessToken = generateAccessToken({
       userId: user.id,
       email: user.email || '',
     });
+    const refreshToken = await refreshTokenService.issue(user.id, userAgent);
 
     return {
       user: userRepository.excludePassword(user),
-      token,
+      accessToken,
+      refreshToken,
       isNewUser,
     };
   }

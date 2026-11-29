@@ -4,6 +4,7 @@ import { UnauthorizedError } from '../utils/errors.util';
 
 // Extend Express Request type to include user
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- required by Express's own type-augmentation convention
   namespace Express {
     interface Request {
       user?: JwtPayload;
@@ -25,7 +26,7 @@ export const authenticate = async (req: Request, _res: Response, next: NextFunct
     req.user = payload;
 
     next();
-  } catch (error) {
+  } catch {
     next(new UnauthorizedError('Invalid or expired token'));
   }
 };
@@ -41,7 +42,7 @@ export const optionalAuth = async (req: Request, _res: Response, next: NextFunct
     }
 
     next();
-  } catch (error) {
+  } catch {
     // Don't throw error for optional auth, just continue without user
     next();
   }
