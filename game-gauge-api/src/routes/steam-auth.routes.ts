@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import passport from '../config/passport';
 import { steamAuthService } from '../services/steam-auth.service';
 import { authenticate } from '../middleware/auth.middleware';
+import { loginRateLimiter } from '../middleware/rateLimit.middleware';
 import { env } from '../config/env';
 import { logger } from '../utils/logger.util';
 
@@ -13,7 +14,7 @@ const router = Router();
  * @access  Public
  * @query   linkMode=true — if present, indicates user is linking (not signing in)
  */
-router.get('/steam', (req: Request, _res: Response, next: NextFunction) => {
+router.get('/steam', loginRateLimiter, (req: Request, _res: Response, next: NextFunction) => {
   // Store linkMode and userId in session-like state via the return URL
   // We'll encode it in the state parameter
   const linkMode = req.query.linkMode === 'true';
@@ -58,11 +59,12 @@ router.get(
       }
 
       // Normal sign-in/sign-up flow
-      const result = await steamAuthService.findOrCreateUser(steamProfile);
+      const result = await steamAuthService.findOrCreateUser(steamProfile, req.headers['user-agent']);
 
-      // Redirect to frontend with token
+      // Redirect to frontend with the token pair
       const params = new URLSearchParams({
-        token: result.token,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
         isNewUser: String(result.isNewUser),
       });
 

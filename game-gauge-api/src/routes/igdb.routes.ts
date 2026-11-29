@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { igdbController } from '../controllers/igdb.controller';
 import { authenticate } from '../middleware/auth.middleware';
+import { requireAdmin } from '../middleware/requireAdmin.middleware';
 
 const router = Router();
 
@@ -72,9 +73,14 @@ router.post('/import', authenticate, igdbController.importGame.bind(igdbControll
 /**
  * @route   POST /api/igdb/refresh/:gameId
  * @desc    Refresh game data from IGDB (admin/maintenance)
- * @access  Private (TODO: Admin only)
+ * @access  Private (admin only)
  * @param   gameId - Our internal game ID (UUID)
  */
-router.post('/refresh/:gameId', authenticate, igdbController.refreshGame.bind(igdbController));
+router.post(
+  '/refresh/:gameId',
+  authenticate,
+  requireAdmin,
+  igdbController.refreshGame.bind(igdbController)
+);
 
 export default router;

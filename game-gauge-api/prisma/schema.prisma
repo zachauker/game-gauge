@@ -18,12 +18,18 @@ model User {
   lastName  String?
   bio       String?
   avatar    String?
+  role      String  @default("user") // "user" | "admin"
 
   // Steam integration
   steamId         String? @unique
   steamUsername   String?
   steamAvatar     String?
   steamProfileUrl String?
+
+  // Two-factor authentication (email/password accounts only — Steam has its own)
+  twoFactorEnabled     Boolean  @default(false)
+  twoFactorSecret      String?
+  twoFactorBackupCodes String[] @default([])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -35,6 +41,7 @@ model User {
   steamLibrary   SteamLibrarySync[]
   eventReactions EventReaction[]
   eventComments  EventComment[]
+  refreshTokens  RefreshToken[]
 
   // Social
   followers         UserFollow[]    @relation("Following")
@@ -51,6 +58,24 @@ model User {
   @@index([email])
   @@index([username])
   @@index([steamId])
+}
+
+// ──────────────────────────────────────────────────────
+// Auth — persistent, revocable refresh tokens
+// ──────────────────────────────────────────────────────
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Game {
