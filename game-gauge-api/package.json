@@ -5,7 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && tsc",
+    "build": "prisma generate && echo '--- DEBUG ---' && node -p \"process.version\" && npm -v && (ls -la node_modules/@types/qrcode 2>&1 || echo 'MISSING @types/qrcode dir') && (cat node_modules/@types/qrcode/package.json 2>&1 || echo 'no package.json') && (find node_modules/.package-lock.json -maxdepth 0 2>&1; grep -c qrcode node_modules/.package-lock.json 2>&1 || echo 'no .package-lock.json') && echo '--- END DEBUG ---' && tsc",
     "start": "prisma migrate deploy && node dist/server.js",
     "test": "jest",
     "test:watch": "jest --watch",
